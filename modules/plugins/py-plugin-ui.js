@@ -379,6 +379,7 @@ class PyPluginUI {
         const tbody = el.tBodies[0];
         if (!tbody) return;
         if (data.reset) { tbody.innerHTML = ''; return; }
+        if (!Array.isArray(data.value)) return;
         const tr = tbody.insertRow();
         (data.value || []).forEach(cell => {
           const td = tr.insertCell();
