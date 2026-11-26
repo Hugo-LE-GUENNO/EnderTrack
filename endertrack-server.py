@@ -50,7 +50,7 @@ def get_clients():
     return {'clients': sorted(_known_clients), 'count': len(_known_clients)}
 
 # Version
-VERSION = '1.3.6'
+VERSION = '1.3.7'
 EDITION = 'imaging'
 
 _known_clients = set()
