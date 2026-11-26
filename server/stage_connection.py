@@ -258,10 +258,10 @@ def serial_ports():
 def is_connected():
     if stage is None or not hasattr(stage, 'ser') or not stage.ser or not stage.ser.is_open:
         return False
-    # Check if port still physically exists
+    # Check if port still physically exists (Linux only — /dev/ttyUSB0 etc.)
     import os
     port = stage.ser.port
-    if port and not os.path.exists(port):
+    if port and port.startswith('/') and not os.path.exists(port):
         try:
             stage.ser.close()
         except:
