@@ -368,7 +368,10 @@ def register_routes(app):
     @app.route('/api/move/absolute', methods=['POST'])
     def _move_abs():
         data = request.get_json() or {}
-        x, y, z = data.get('x', 0), data.get('y', 0), data.get('z', 0)
+        cur = stage.position if stage else {'X': 0, 'Y': 0, 'Z': 0}
+        x = data.get('x'); x = cur.get('X', 0) if x is None else x
+        y = data.get('y'); y = cur.get('Y', 0) if y is None else y
+        z = data.get('z'); z = cur.get('Z', 0) if z is None else z
         feedrate = data.get('feedrate', 3000)
         t0 = time.time()
         if stage:
