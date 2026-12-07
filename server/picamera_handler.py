@@ -133,6 +133,16 @@ def _restart_camera(new_res=None):
             print(f"   Picamera2 restart: {res[0]}x{res[1]}")
 
 
+def _arr_to_image(arr):
+    """Convert capture array to PIL Image, correcting BGR->RGB if stream_format is RGB888."""
+    from PIL import Image
+    img = Image.fromarray(arr)
+    if _config.get('stream_format', 'RGB888') == 'RGB888' and img.mode == 'RGB':
+        r, g, b = img.split()
+        img = Image.merge('RGB', (b, g, r))
+    return img
+
+
 def capture(path, fmt=None):
     """Capture une image et la sauvegarde. Retourne {'success': True, 'path': path} ou {'success': False, 'error': ...}."""
     if not HAS_PICAMERA2:
@@ -144,7 +154,7 @@ def capture(path, fmt=None):
         from PIL import Image
         fmt = fmt or _config.get('format', 'tiff')
         arr = picam.capture_array("main")
-        img = Image.fromarray(arr)
+        img = _arr_to_image(arr)
         rot = _config.get('rotation', 0)
         if rot:
             img = img.rotate(-rot, expand=True)
@@ -267,7 +277,7 @@ def register_routes(app):
                 picam.set_controls({'ExposureTime': live_exp, 'AnalogueGain': live_gain})
             if path:
                 from PIL import Image
-                img = Image.fromarray(arr)
+                img = _arr_to_image(arr)  # always true RGB
                 if data.get('apply_rotation') is True:
                     rot = _config.get('rotation', 0)
                     if rot:
@@ -277,8 +287,8 @@ def register_routes(app):
                     img = img.convert('L')
                 elif color_mode == 'bgr':
                     r, g, b = img.split()
-                    img = Image.merge('RGB', (b, g, r))
-                # rgb: keep as-is
+                    img = Image.merge('RGB', (b, g, r))  # save as BGR
+                # rgb: already correct
                 os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
                 import datetime
                 meta = data.get('metadata', {})
@@ -325,7 +335,7 @@ def register_routes(app):
 
             # Return as base64 JPEG for live preview
             from PIL import Image
-            img = Image.fromarray(arr)
+            img = _arr_to_image(arr)
             buf = io.BytesIO()
             img.save(buf, format='JPEG', quality=80)
             b64 = base64.b64encode(buf.getvalue()).decode('ascii')

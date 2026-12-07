@@ -184,7 +184,7 @@ class ActionRegistry {
         ], default: 'tiff' },
         { id: 'image_type', label: 'Image type', type: 'select', options: [
           { value: 'gray', label: '8-bit' },
-          { value: 'rgb',  label: () => { const sf = window.EnderTrack?.Camera?.picamConfig?.stream_format || 'RGB888'; return sf === 'RGB888' ? 'RGB (BGR order)' : 'RGB'; } },
+          { value: 'rgb',  label: 'RGB' },
         ], default: 'gray', showIf: '!format=jpeg' },
         { id: 'path',       label: 'Folder',        type: 'text', default: './captures', placeholder: './captures' },
         { id: 'filename',   label: 'Filename',      type: 'text', default: 'img_$date',  placeholder: '$date, $i, $x, $y, $z' },
