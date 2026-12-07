@@ -256,15 +256,16 @@ def register_routes(app):
             cap_controls = {}
             if cap_exp and int(cap_exp) > 0:
                 cap_controls['ExposureTime'] = int(cap_exp)
+                cap_controls['AeEnable'] = False
             if cap_gain and float(cap_gain) > 0:
                 cap_controls['AnalogueGain'] = float(cap_gain)
             if cap_controls:
                 picam.set_controls(cap_controls)
 
-            # Wait for exposure to complete (exposure time + 2 frames margin)
-            eff_exp = cap_controls.get('ExposureTime', live_exp)
-            if eff_exp > 0:
-                time.sleep(eff_exp / 1_000_000 + 0.2)
+            # Wait: at least 3 frames (~100ms) for set_controls to take effect,
+            # plus exposure time if manual
+            eff_exp = cap_controls.get('ExposureTime', 0)
+            time.sleep(max(0.15, eff_exp / 1_000_000 + 0.15))
 
             # Capture
             arr = picam.capture_array("main")
@@ -274,7 +275,10 @@ def register_routes(app):
                 _restart_camera(tuple(live_res))
                 picam, _ = _get_picam()
             else:
-                picam.set_controls({'ExposureTime': live_exp, 'AnalogueGain': live_gain})
+                restore = {'ExposureTime': live_exp, 'AnalogueGain': live_gain}
+                if 'AeEnable' in cap_controls:
+                    restore['AeEnable'] = True
+                picam.set_controls(restore)
             if path:
                 from PIL import Image
                 img = _arr_to_image(arr)  # always true RGB
