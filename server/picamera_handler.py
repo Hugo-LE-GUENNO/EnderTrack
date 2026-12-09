@@ -92,6 +92,7 @@ def _get_picam():
                 'AeEnable': False,
                 'ExposureTime': int(_config['exposure']),
                 'AnalogueGain': float(_config['gain']),
+                'FrameDurationLimits': (int(_config['exposure']), int(_config['exposure'])),
             }
             picam.set_controls({'AeEnable': False})
             time.sleep(0.1)
@@ -134,6 +135,7 @@ def _restart_camera(new_res=None):
             _picam.set_controls({
                 'ExposureTime': int(_config['exposure']),
                 'AnalogueGain': float(_config['gain']),
+                'FrameDurationLimits': (int(_config['exposure']), int(_config['exposure'])),
             })
             print(f"   Picamera2 restart: {res[0]}x{res[1]}")
 
@@ -424,6 +426,7 @@ def register_routes(app):
                 _config['exposure'] = exp
                 controls['ExposureTime'] = exp
                 controls['AeEnable'] = False
+                controls['FrameDurationLimits'] = (exp, exp)
         if 'gain' in data:
             g = float(data['gain'])
             _config['gain'] = g
