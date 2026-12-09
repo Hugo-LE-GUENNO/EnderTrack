@@ -50,7 +50,7 @@ def get_clients():
     return {'clients': sorted(_known_clients), 'count': len(_known_clients)}
 
 # Version
-VERSION = '1.3.8'
+VERSION = '1.3.9'
 EDITION = 'imaging'
 
 _known_clients = set()
@@ -110,8 +110,14 @@ if __name__ == '__main__':
         pass
 
     try:
-        from server import pilight_handler
-        pilight_handler.register_routes(app)
+        from server import pilight_spi_handler
+        if pilight_spi_handler.HAS_SPI_NEOPIXEL:
+            pilight_spi_handler.register_routes(app)
+            print("   Light: NeoPixel SPI (RPi 5)", flush=True)
+        else:
+            from server import pilight_handler
+            pilight_handler.register_routes(app)
+            print("   Light: NeoPixel GPIO", flush=True)
     except Exception:
         pass
 
