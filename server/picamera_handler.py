@@ -89,9 +89,12 @@ def _get_picam():
                 _config['sensor'] = _picam.camera_properties.get('Model', '')
             except: pass
             controls = {
+                'AeEnable': False,
                 'ExposureTime': int(_config['exposure']),
                 'AnalogueGain': float(_config['gain']),
             }
+            picam.set_controls({'AeEnable': False})
+            time.sleep(0.1)
             _picam.set_controls(controls)
             print(f"   Picamera2: {res[0]}×{res[1]} exp={_config['exposure']} gain={_config['gain']}")
         return _picam, _stream_output
@@ -126,6 +129,8 @@ def _restart_camera(new_res=None):
             _stream_output = StreamingOutput()
             _picam.start_recording(MJPEGEncoder(), FileOutput(_stream_output))
             time.sleep(0.5)
+            _picam.set_controls({'AeEnable': False})
+            time.sleep(0.1)
             _picam.set_controls({
                 'ExposureTime': int(_config['exposure']),
                 'AnalogueGain': float(_config['gain']),
@@ -428,9 +433,13 @@ def register_routes(app):
             _restart_camera(tuple(_config['resolution']) if 'resolution' in data else None)
         elif controls and picam:
             try:
+                if 'ExposureTime' in controls:
+                    picam.set_controls({'AeEnable': False})
+                    time.sleep(0.1)
                 picam.set_controls(controls)
+                print(f"  set_controls: {controls}")
             except Exception as e:
-                print(f"  set_controls: {e}")
+                print(f"  set_controls error: {e}")
 
         _save_config()
         return jsonify({'success': True, 'config': _config})
