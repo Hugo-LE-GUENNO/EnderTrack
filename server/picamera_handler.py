@@ -437,7 +437,13 @@ def register_routes(app):
                     picam.set_controls({'AeEnable': False})
                     time.sleep(0.1)
                 picam.set_controls(controls)
-                print(f"  set_controls: {controls}")
+                print(f"  [DBG] set_controls sent: {controls}")
+                time.sleep(0.3)
+                meta = picam.capture_metadata()
+                print(f"  [DBG] ExposureTime applied: {meta.get('ExposureTime')} (sent: {controls.get('ExposureTime')})")
+                print(f"  [DBG] AnalogueGain applied: {meta.get('AnalogueGain')} (sent: {controls.get('AnalogueGain')})")
+                print(f"  [DBG] AeEnable: {meta.get('AeEnable')} Lux: {meta.get('Lux')}")
+                print(f"  [DBG] FrameDuration: {meta.get('FrameDuration')}")
             except Exception as e:
                 print(f"  set_controls error: {e}")
 
