@@ -13,9 +13,8 @@ Wiring: DATA → GPIO10 (MOSI, pin 19), GND → GND, 5V → 5V
 import threading
 
 try:
-    import busio
     import board
-    import adafruit_neopixel_spi
+    import neopixel_spi
     HAS_SPI_NEOPIXEL = True
 except Exception:
     HAS_SPI_NEOPIXEL = False
@@ -37,12 +36,10 @@ def _get_strip(total_pixels):
         strip = _strips[_SPI_KEY]
         if total_pixels > strip['total']:
             strip['obj'].deinit()
-            spi = busio.SPI(board.SCLK, MOSI=board.MOSI)
-            strip['obj'] = adafruit_neopixel_spi.NeoPixel_SPI(spi, total_pixels, auto_write=False)
+            strip['obj'] = neopixel_spi.NeoPixel_SPI(board.SPI(), total_pixels, auto_write=False)
             strip['total'] = total_pixels
         return strip['obj']
-    spi = busio.SPI(board.SCLK, MOSI=board.MOSI)
-    obj = adafruit_neopixel_spi.NeoPixel_SPI(spi, total_pixels, auto_write=False)
+    obj = neopixel_spi.NeoPixel_SPI(board.SPI(), total_pixels, auto_write=False)
     _strips[_SPI_KEY] = {'obj': obj, 'total': total_pixels}
     return obj
 
