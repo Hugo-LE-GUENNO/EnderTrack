@@ -418,6 +418,7 @@ def register_routes(app):
             if exp > 0:
                 _config['exposure'] = exp
                 controls['ExposureTime'] = exp
+                controls['AeEnable'] = False
         if 'gain' in data:
             g = float(data['gain'])
             _config['gain'] = g
