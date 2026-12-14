@@ -21,6 +21,7 @@ SECTIONS = {
             ], "default": "linear"},
             {"type": "slider", "id": "range",     "label": "Range (mm)",        "min": 0.1, "max": 20.0, "default": 2.0,  "step": 0.1},
             {"type": "slider", "id": "step_mult", "label": "Step (x px size)",  "min": 1,   "max": 100,  "default": 10,   "step": 1},
+            {"type": "number", "id": "step_mm",   "label": "Step override (mm, 0=auto)", "min": 0.0, "max": 2.0, "default": 0.0, "step": 0.001},
             {"type": "button", "label": "Autofocus", "action": "run", "style": "primary"},
         ],
         "outputs": [
@@ -42,8 +43,9 @@ SCENARIO_ACTIONS = [
                 {'value': 'brent',  'label': 'Brent'},
                 {'value': 'fft',    'label': 'FFT'},
             ], 'default': 'linear'},
-            {'id': 'range',     'label': 'Range (mm)',       'type': 'number', 'default': 2.0, 'min': 0.1, 'max': 20.0},
-            {'id': 'step_mult', 'label': 'Step (x px size)', 'type': 'number', 'default': 10,  'min': 1,   'max': 100},
+            {'id': 'range',     'label': 'Range (mm)',       'type': 'number', 'default': 2.0,  'min': 0.1, 'max': 20.0},
+            {'id': 'step_mult', 'label': 'Step (x px size)', 'type': 'number', 'default': 10,   'min': 1,   'max': 100},
+            {'id': 'step_mm',   'label': 'Step override (mm, 0=auto)', 'type': 'number', 'default': 0.0, 'min': 0.0, 'max': 2.0, 'step': 0.001},
         ]
     }
 ]
@@ -56,11 +58,9 @@ def _score_lap(picam, n=2):
     for _ in range(n):
         arr  = picam.capture_array("main")
         gray = (0.299*arr[:,:,0] + 0.587*arr[:,:,1] + 0.114*arr[:,:,2]).astype(np.float32)
-        mean = gray.mean()
-        if mean < 1.0: scores.append(0.0); continue
         lap = (-4*gray[1:-1,1:-1] + gray[:-2,1:-1] + gray[2:,1:-1]
                + gray[1:-1,:-2] + gray[1:-1,2:])
-        scores.append(float(lap.var()) / (mean ** 2))
+        scores.append(float(lap.var()))
     return float(np.median(scores))
 
 
@@ -217,7 +217,12 @@ def run(ctx, params):
     rng       = float(params.get('range', 2.0))
     step_mult = float(params.get('step_mult', 10))
     method    = params.get('method', 'linear')
-    step      = max(0.005, min(2.0, pixel_size_um * step_mult / 1000.0))
+    step_mm_override = float(params.get('step_mm', 0.0) or 0.0)
+    if step_mm_override > 0:
+        step = max(0.001, min(2.0, step_mm_override))
+    else:
+        step = max(0.005, min(2.0, pixel_size_um * step_mult / 1000.0))
+    ctx.log(f'AF [{method}] range={rng}mm step={step:.4f}mm (pixel_size={pixel_size_um}µm x{step_mult})', level='info')
 
     x0 = stage.position['X']; y0 = stage.position['Y']; z0 = stage.position['Z']
     ctx.reset_graph('curve')
